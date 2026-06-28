@@ -5,6 +5,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from './modules/users/users.module';
+import { AuthModule } from './modules/auth/auth.module';
 
 
 @Module({
@@ -13,7 +14,7 @@ import { UsersModule } from './modules/users/users.module';
       isGlobal: true,
     }),
     PrismaModule,//connect to db  
-    UsersModule,
+    UsersModule, AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
