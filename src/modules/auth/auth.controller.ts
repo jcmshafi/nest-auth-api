@@ -1,8 +1,10 @@
-import { Body, Controller, HttpCode, Post, UsePipes } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Req, UseGuards, UsePipes } from '@nestjs/common';
+import { Request } from 'express';
+import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { ZodValidationPipe } from 'src/common/pipes/zod-validation.pipe';
 import { CreateUserInput, createUserSchema } from 'src/common/validators/user.schema';
-import { AuthService } from './auth.service';
 import { LoginInput, loginSchema } from './auth.schema';
+import { AuthService } from './auth.service';
 
 @Controller('auth')
 export class AuthController {
@@ -32,5 +34,11 @@ export class AuthController {
     ) {
         return await this.authService.login(data)
     }
+    //profile
+    @Get('profile')
+    @UseGuards(JwtAuthGuard)
+    getProfile(@Req() req: Request) {
+  return req.user;
+}
 
 }
