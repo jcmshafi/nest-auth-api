@@ -11,6 +11,12 @@ export const createUserSchema = z.object({
   password: z
     .string()
     .min(6),
+
+  role: z
+    .preprocess(
+      (val) => (typeof val === 'string' ? val.toUpperCase() : val),
+      z.enum(['USER', 'ADMIN']).default('USER'),
+    ),
 });
 
 export type CreateUserInput =
