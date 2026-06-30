@@ -3,7 +3,7 @@ import { Request } from 'express';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { ZodValidationPipe } from 'src/common/pipes/zod-validation.pipe';
 import { CreateUserInput, createUserSchema } from 'src/common/validators/user.schema';
-import { LoginInput, loginSchema } from './auth.schema';
+import { LoginInput, loginSchema, RefreshTokenInput, refreshTokenSchema } from './auth.schema';
 import { AuthService } from './auth.service';
 
 @Controller('auth')
@@ -34,6 +34,16 @@ export class AuthController {
     ) {
         return await this.authService.login(data)
     }
+    //refresh
+    @Post('refresh')
+    @HttpCode(200)
+    @UsePipes(
+        new ZodValidationPipe(refreshTokenSchema)
+    )
+    async refresh (@Body() data: RefreshTokenInput) {
+        return await this.authService.refresh(data)
+    }
+    
     //profile
     @Get('profile')
     @UseGuards(JwtAuthGuard)

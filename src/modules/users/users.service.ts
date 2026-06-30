@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { CreateUserInput } from 'src/common/validators/user.schema';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { User } from '../../../generated/prisma/client';
 
-@Injectable()
+@Injectable()   
 export class UsersService {
     constructor(
         private readonly prisma: PrismaService
@@ -27,6 +28,24 @@ export class UsersService {
                 role: true,
                 createdAt: true,
             },
+        });
+    }
+    async findByUserId(id: string){
+        return this.prisma.user.findUnique({
+        where:{
+               id,
+        },
+        });
+    }
+    
+    //update refresh token
+    async updateRefreshToken(
+        userId: string,
+        refreshToken: string,
+    ) {
+        return this.prisma.user.update({
+            where: { id: userId },
+            data: { refreshToken },
         });
     }
 }

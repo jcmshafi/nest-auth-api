@@ -8,3 +8,10 @@ export const loginSchema = z.object({
 
 export type LoginInput =
   z.infer<typeof loginSchema>;
+
+export const refreshTokenSchema = z.object({
+    refreshToken: z.string(),
+});
+
+export type RefreshTokenInput =
+    z.infer<typeof refreshTokenSchema>; 

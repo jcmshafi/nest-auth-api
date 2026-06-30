@@ -13,25 +13,12 @@ import { JwtStrategy } from './jwt.strategy';
   imports: [
     UsersModule,
     JwtModule.registerAsync({
-      imports: [ConfigModule],
-
-      inject: [ConfigService],
-
-      useFactory: (
-        configService: ConfigService,
-      ) => ({
-        secret: configService.get<string>(
-          'JWT_SECRET',
-        ),
-
-        signOptions: {
-          expiresIn:
-            configService.get<string>(
-              'JWT_EXPIRES_IN',
-            ) as unknown as number,
-        },
-      }),
-    }),
+  imports: [ConfigModule],
+  inject: [ConfigService],
+  useFactory: (configService: ConfigService) => ({
+    secret: configService.get<string>('JWT_SECRET'),
+  }),
+}),
     PassportModule.register({
     defaultStrategy: 'jwt',
     }),
