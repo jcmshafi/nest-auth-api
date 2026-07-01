@@ -41,7 +41,7 @@ export class UsersService {
     //update refresh token
     async updateRefreshToken(
         userId: string,
-        refreshToken: string,
+        refreshToken: string | null,
     ) {
         return this.prisma.user.update({
             where: { id: userId },

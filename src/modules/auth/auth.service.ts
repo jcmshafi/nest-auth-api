@@ -41,9 +41,9 @@ export class AuthService {
     //update refresh token — stores hash of the token's jti (UUID, safe for bcrypt's 72-byte limit)
     private async updateRefreshToken(
         userId: string,
-        refreshTokenId: string,
+        refreshTokenId: string | null,
     ) {
-        const hashedId = await bcrypt.hash(refreshTokenId, 10);
+        const hashedId = refreshTokenId ? await bcrypt.hash(refreshTokenId, 10) : null;
 
         return await this.usersService.updateRefreshToken(userId, hashedId);
     }
@@ -128,4 +128,30 @@ export class AuthService {
             message: 'Profile endpoint',
         };
     }   
+
+    //logout
+    async logout(data: RefreshTokenInput) {
+        const { refreshToken } = data;
+        
+        //verify refresh token with JWT_REFRESH_SECRET
+        const payload = await this.jwtService.verifyAsync(refreshToken,{
+            secret: this.configService.get<string>('JWT_REFRESH_SECRET')
+        })
+        // console.log(payload)
+
+        //find user by id
+        const user = await this.usersService.findByUserId(payload.sub)
+        
+        //compare jti from verified payload against stored hash — avoids bcrypt's 72-byte truncation issue
+        if(!user || !user.refreshToken || !await bcrypt.compare(payload.jti, user.refreshToken)) {
+             throw new UnauthorizedException('Invalid Refresh Token');
+        }
+
+        //update refresh token 
+        await this.updateRefreshToken(user.id, null);
+
+        return {
+            message: 'Logout successful',
+        }
+    }
 }

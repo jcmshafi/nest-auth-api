@@ -1,10 +1,11 @@
-import { Body, Controller, Get, HttpCode, Post, Req, UseGuards, UsePipes } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Req, Res, UnauthorizedException, UseGuards, UsePipes } from '@nestjs/common';
 import { Request } from 'express';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { ZodValidationPipe } from 'src/common/pipes/zod-validation.pipe';
 import { CreateUserInput, createUserSchema } from 'src/common/validators/user.schema';
 import { LoginInput, loginSchema, RefreshTokenInput, refreshTokenSchema } from './auth.schema';
 import { AuthService } from './auth.service';
+import type { Response } from 'express';
 
 @Controller('auth')
 export class AuthController {
@@ -30,25 +31,77 @@ export class AuthController {
         new ZodValidationPipe(loginSchema)
     )
     async login (
-        @Body() data: LoginInput
+        @Body() data: LoginInput,
+        @Res({ passthrough: true }) res: Response,
     ) {
-        return await this.authService.login(data)
+        const result = await this.authService.login(data)
+
+        // set secure httpOnly cookies
+        res.cookie('refreshToken', result.refreshToken, {
+            httpOnly: true,
+            secure: true,
+            sameSite: 'strict',
+            maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        });
+        
+        return {
+            accessToken: result.accessToken,
+            user: result.user,
+        };
     }
     //refresh
     @Post('refresh')
     @HttpCode(200)
-    @UsePipes(
-        new ZodValidationPipe(refreshTokenSchema)
-    )
-    async refresh (@Body() data: RefreshTokenInput) {
-        return await this.authService.refresh(data)
+    async refresh (
+        @Req() req: Request,
+        @Res({ passthrough: true }) res: Response,
+    ) {
+        const refreshToken = req.cookies?.refreshToken;
+        
+        if (!refreshToken) {
+            throw new UnauthorizedException('Refresh token not found');
+        }
+
+        const result = await this.authService.refresh({ refreshToken });
+
+        // set secure httpOnly cookies
+        res.cookie('refreshToken', result.refreshToken, {
+            httpOnly: true,
+            secure: true,
+            sameSite: 'strict',
+            maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        });
+
+        return {
+            accessToken: result.accessToken,
+            user: result.user,
+        };
     }
     
     //profile
     @Get('profile')
     @UseGuards(JwtAuthGuard)
     getProfile(@Req() req: Request) {
-  return req.user;
-}
+        return req.user;
+    }
+
+    //logout with clear cookie
+    @Post('logout')
+    @HttpCode(200)
+    async logout (@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+        const refreshToken = req.cookies?.refreshToken;
+        
+        if (!refreshToken) {
+            throw new UnauthorizedException('Refresh token not found');
+        }
+
+        res.clearCookie('refreshToken', {
+            httpOnly: true,
+            secure: true,
+            sameSite: 'strict',
+        });     
+
+        return await this.authService.logout({ refreshToken }); 
+    }   
 
 }
