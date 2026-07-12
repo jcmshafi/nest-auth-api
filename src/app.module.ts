@@ -7,6 +7,8 @@ import { AuthModule } from './modules/auth/auth.module';
 import { OrdersModule } from './modules/orders/orders.module';
 import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { DojoModule } from './modules/dojo/dojo.module';
+import { PaymentsModule } from './modules/payments/payments.module';
 
 @Module({
   imports: [
@@ -17,6 +19,8 @@ import { PrismaModule } from './prisma/prisma.module';
     UsersModule,
     AuthModule,
     OrdersModule,
+    DojoModule,
+    PaymentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
