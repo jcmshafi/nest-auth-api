@@ -24,3 +24,48 @@ enum Role {
   USER
   ADMIN
 }
+
+model Order {
+  id           String          @id @default(uuid())
+  restaurantId String
+  amount       Int             // in minor units (pence/cents)
+  currency     String          @default("GBP")
+  status       OrderStatus     @default(PENDING)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  payments     PaymentIntent[]
+
+  @@map("orders")
+}
+
+enum OrderStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+model PaymentIntent {
+  id                String              @id // Dojo payment intent ID (pi_...)
+  orderId           String
+  order             Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  amount            Int                 // in minor units (pence/cents)
+  currency          String
+  status            PaymentIntentStatus @default(PENDING)
+  terminalSessionId String?             // associated terminal session ID if created
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@map("payment_intents")
+}
+
+enum PaymentIntentStatus {
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  CANCELLED
+  REFUNDED
+  FAILED
+}
+
