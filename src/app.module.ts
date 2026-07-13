@@ -10,6 +10,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { DojoModule } from './modules/dojo/dojo.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { TerminalsModule } from './modules/terminals/terminals.module';
+import { WebhooksModule } from './modules/webhooks/webhooks.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { TerminalsModule } from './modules/terminals/terminals.module';
     DojoModule,
     PaymentsModule,
     TerminalsModule,
+    WebhooksModule,
   ],
   controllers: [AppController],
   providers: [AppService],
